@@ -1,3 +1,12 @@
+/**
+ * @file
+ * @brief Internal terminal capability helpers for the inline wqerror
+ * implementation.
+ *
+ * This header is an implementation detail and is not part of the supported
+ * user-facing API.
+ */
+
 #pragma once
 
 #include <weqeqq/error/color_mode.h>

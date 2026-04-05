@@ -1,3 +1,8 @@
+/**
+ * @file
+ * @brief Umbrella header that includes the full public wqerror API.
+ */
+
 #pragma once
 
 #include <weqeqq/error/color_mode.h>
