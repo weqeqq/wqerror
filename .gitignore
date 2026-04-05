@@ -1,0 +1,7 @@
+
+.cache
+build
+dev
+
+/subprojects/*
+!subprojects/gtest.wrap

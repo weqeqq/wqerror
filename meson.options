@@ -1,0 +1,13 @@
+option(
+  'tests',
+  type: 'feature',
+  value: 'auto',
+  description: 'Build GoogleTest-based unit tests',
+)
+
+option(
+  'install',
+  type: 'feature',
+  value: 'auto',
+  description: 'Install headers and pkg-config metadata',
+)
