@@ -1,11 +1,6 @@
-/**
- * @file
- * @brief Color selection controls for pretty error rendering.
- */
+export module weqeqq.error:color_printing;
 
-#pragma once
-
-namespace weqeqq::error {
+export namespace weqeqq::error {
 
 /**
  * @brief Controls whether pretty-rendered output may contain ANSI color.
@@ -15,9 +10,9 @@ namespace weqeqq::error {
  * back to plain output for automatic mode.
  */
 enum class ColorPrinting {
-  kNever,   /**< Never emit ANSI color sequences. */
-  kAuto,    /**< Enable color only when automatic detection allows it. */
-  kAlways,  /**< Always emit ANSI color sequences. */
+  kNever,  /**< Never emit ANSI color sequences. */
+  kAuto,   /**< Enable color only when automatic detection allows it. */
+  kAlways, /**< Always emit ANSI color sequences. */
 };
 
 }  // namespace weqeqq::error

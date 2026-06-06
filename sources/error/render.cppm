@@ -1,26 +1,8 @@
-/**
- * @file
- * @brief Internal rendering helpers used by the inline wqerror implementation.
- *
- * This header is an implementation detail and is not part of the supported
- * user-facing API.
- */
+export module weqeqq.error:render;
 
-#pragma once
+import std;
 
-#include <cstddef>
-#include <format>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <vector>
-
-namespace weqeqq::error {
-class Error;
-struct Field;
-}  // namespace weqeqq::error
-
-namespace weqeqq::error::internal {
+export namespace weqeqq::error {
 
 inline constexpr std::size_t kWrapWidth = 88;
 
@@ -223,8 +205,8 @@ inline void AppendPrettyBody(std::string& out, const Theme& theme,
   }
 }
 
-[[nodiscard]] inline std::string RenderPlain(const Error& error);
-[[nodiscard]] inline std::string RenderPretty(const Error& error,
-                                              bool use_color);
+// [[nodiscard]] inline std::string RenderPlain(const Error& error);
+// [[nodiscard]] inline std::string RenderPretty(const Error& error,
+//                                               bool use_color);
 
-}  // namespace weqeqq::error::internal
+}  // namespace weqeqq::error

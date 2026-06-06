@@ -1,23 +1,24 @@
-/**
- * @file
- * @brief Structured error object and shared error payload types.
- */
 
-#pragma once
 
-#include <weqeqq/error/color_mode.h>
-#include <weqeqq/error/field.h>
+module;
 
-#include <cstddef>
-#include <exception>
-#include <source_location>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <utility>
-#include <vector>
+#include <cstdio>
 
-namespace weqeqq::error {
+export module weqeqq.error:base_error;
+
+import :color_printing;
+import :field;
+import :render;
+import :terminal;
+import std;
+
+export namespace weqeqq::error {
+
+struct ErrorInfo;
+class Error;
+
+[[nodiscard]] inline std::string RenderPlain(const Error& error);
+[[nodiscard]] inline std::string RenderPretty(const Error& error, bool use_color);
 
 /**
  * @brief Shared error payload used to construct `Error` and `TypedError`.
@@ -156,9 +157,6 @@ class Error : public std::exception {
 
 }  // namespace weqeqq::error
 
-#include "internal/render.h"
-#include "internal/terminal.h"
-
 namespace weqeqq::error {
 
 inline Error::Error(ErrorInfo info)
@@ -189,16 +187,16 @@ inline const Field* Error::FindField(std::string_view name) const noexcept {
 }
 
 inline std::string Error::Pretty(ColorPrinting mode) const {
-  return internal::RenderPretty(*this, internal::ShouldUseColor(mode, stderr));
+  return RenderPretty(*this, ShouldUseColor(mode, stderr));
 }
 
 inline std::string Error::BuildPlainText(const Error& error) {
-  return internal::RenderPlain(error);
+  return RenderPlain(error);
 }
 
 }  // namespace weqeqq::error
 
-namespace weqeqq::error::internal {
+namespace weqeqq::error {
 
 inline std::string RenderPlain(const Error& error) {
   std::string out;
@@ -351,4 +349,4 @@ inline std::string RenderPretty(const Error& error, bool use_color) {
   return out;
 }
 
-}  // namespace weqeqq::error::internal
+}  // namespace weqeqq::error

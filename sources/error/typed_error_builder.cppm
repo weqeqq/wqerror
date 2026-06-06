@@ -1,18 +1,11 @@
-/**
- * @file
- * @brief Builder for typed structured errors.
- */
+export module weqeqq.error:typed_error_builder;
 
-#pragma once
+import :base_error;
+import :field;
+import :typed_error;
+import std;
 
-#include <source_location>
-#include <string>
-#include <utility>
-#include <vector>
-
-#include <weqeqq/error/typed_error.h>
-
-namespace weqeqq::error {
+export namespace weqeqq::error {
 
 /**
  * @brief Fluent builder for `TypedError<Enum>`.

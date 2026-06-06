@@ -1,19 +1,10 @@
-/**
- * @file
- * @brief Builder for generic structured errors.
- */
+export module weqeqq.error:error_builder;
 
-#pragma once
+import :base_error;
+import :field;
+import std;
 
-#include <source_location>
-#include <string>
-#include <system_error>
-#include <utility>
-#include <vector>
-
-#include <weqeqq/error/error.h>
-
-namespace weqeqq::error {
+export namespace weqeqq::error {
 
 /**
  * @brief Fluent builder for constructing `Error` instances.

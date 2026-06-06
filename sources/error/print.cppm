@@ -1,16 +1,16 @@
-/**
- * @file
- * @brief Stream-based pretty printing helpers for structured errors.
- */
-
-#pragma once
-
-#include <weqeqq/error/error.h>
+module;
 
 #include <cstdio>
-#include <string>
 
-namespace weqeqq::error {
+export module weqeqq.error:print;
+
+import :base_error;
+import :color_printing;
+import :render;
+import :terminal;
+import std;
+
+export namespace weqeqq::error {
 
 /**
  * @brief Writes the pretty-rendered form of an error to a C stream.
@@ -24,13 +24,13 @@ namespace weqeqq::error {
  */
 inline void PrintError(const Error& error,
                        ColorPrinting mode = ColorPrinting::kAuto,
-                       FILE* stream = stderr) {
+                       std::FILE* stream = stderr) {
   if (stream == nullptr) {
     stream = stderr;
   }
 
   std::string rendered =
-      internal::RenderPretty(error, internal::ShouldUseColor(mode, stream));
+      RenderPretty(error, ShouldUseColor(mode, stream));
   rendered.push_back('\n');
   std::fwrite(rendered.data(), 1, rendered.size(), stream);
   std::fflush(stream);

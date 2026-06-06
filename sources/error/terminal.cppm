@@ -1,15 +1,5 @@
-/**
- * @file
- * @brief Internal terminal capability helpers for the inline wqerror
- * implementation.
- *
- * This header is an implementation detail and is not part of the supported
- * user-facing API.
- */
 
-#pragma once
-
-#include <weqeqq/error/color_mode.h>
+module;
 
 #include <cstdio>
 #include <cstdlib>
@@ -18,13 +8,18 @@
 #include <unistd.h>
 #endif
 
-namespace weqeqq::error::internal {
+export module weqeqq.error:terminal;
+
+import :color_printing;
+import std;
+
+export namespace weqeqq::error {
 
 [[nodiscard]] inline bool IsNoColorEnabled() noexcept {
   return std::getenv("NO_COLOR") != nullptr;
 }
 
-[[nodiscard]] inline bool IsTerminal(FILE* stream) noexcept {
+[[nodiscard]] inline bool IsTerminal(std::FILE* stream) noexcept {
 #if defined(__unix__) || defined(__APPLE__)
   if (stream == nullptr) {
     return false;
@@ -38,7 +33,7 @@ namespace weqeqq::error::internal {
 }
 
 [[nodiscard]] inline bool ShouldUseColor(ColorPrinting mode,
-                                         FILE* stream = stderr) noexcept {
+                                         std::FILE* stream = stderr) noexcept {
   switch (mode) {
     case ColorPrinting::kNever:
       return false;
@@ -51,4 +46,4 @@ namespace weqeqq::error::internal {
   return false;
 }
 
-}  // namespace weqeqq::error::internal
+}  // namespace weqeqq::error

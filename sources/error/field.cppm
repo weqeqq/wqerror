@@ -1,17 +1,8 @@
-/**
- * @file
- * @brief Named context values attached to structured errors.
- */
+export module weqeqq.error:field;
 
-#pragma once
+import std;
 
-#include <concepts>
-#include <format>
-#include <string>
-#include <type_traits>
-#include <utility>
-
-namespace weqeqq::error {
+export namespace weqeqq::error {
 
 /**
  * @brief A named context entry rendered inside the error context section.

@@ -1,18 +1,9 @@
-/**
- * @file
- * @brief Strongly typed structured errors backed by `std::error_code`.
- */
+export module weqeqq.error:typed_error;
 
-#pragma once
+import :base_error;
+import std;
 
-#include <concepts>
-#include <system_error>
-#include <type_traits>
-#include <utility>
-
-#include <weqeqq/error/error.h>
-
-namespace weqeqq::error {
+export namespace weqeqq::error {
 
 /**
  * @brief Constraint for enums that can be used with `TypedError`.

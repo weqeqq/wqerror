@@ -5,3 +5,9 @@ dev
 
 /subprojects/*
 !subprojects/gtest.wrap
+
+.xmake
+.direnv
+.envrc
+
+compile_commands.json
