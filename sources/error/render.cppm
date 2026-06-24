@@ -1,8 +1,16 @@
+module;
+
+#include <cstddef>
+#include <format>
+#include <iterator>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <vector>
+
 export module weqeqq.error:render;
 
-import std;
-
-export namespace weqeqq::error {
+namespace weqeqq::error {
 
 inline constexpr std::size_t kWrapWidth = 88;
 
@@ -204,9 +212,4 @@ inline void AppendPrettyBody(std::string& out, const Theme& theme,
     }
   }
 }
-
-// [[nodiscard]] inline std::string RenderPlain(const Error& error);
-// [[nodiscard]] inline std::string RenderPretty(const Error& error,
-//                                               bool use_color);
-
 }  // namespace weqeqq::error

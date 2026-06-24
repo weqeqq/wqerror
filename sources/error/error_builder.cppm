@@ -1,8 +1,15 @@
+module;
+
+#include <source_location>
+#include <string>
+#include <system_error>
+#include <utility>
+#include <vector>
+
 export module weqeqq.error:error_builder;
 
 import :base_error;
 import :field;
-import std;
 
 export namespace weqeqq::error {
 

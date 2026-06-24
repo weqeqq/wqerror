@@ -1,7 +1,13 @@
+module;
+
+#include <concepts>
+#include <system_error>
+#include <type_traits>
+#include <utility>
+
 export module weqeqq.error:typed_error;
 
 import :base_error;
-import std;
 
 export namespace weqeqq::error {
 

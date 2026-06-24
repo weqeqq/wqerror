@@ -11,9 +11,8 @@ module;
 export module weqeqq.error:terminal;
 
 import :color_printing;
-import std;
 
-export namespace weqeqq::error {
+namespace weqeqq::error {
 
 [[nodiscard]] inline bool IsNoColorEnabled() noexcept {
   return std::getenv("NO_COLOR") != nullptr;

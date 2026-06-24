@@ -1,6 +1,7 @@
 module;
 
 #include <cstdio>
+#include <string>
 
 export module weqeqq.error:print;
 
@@ -8,7 +9,6 @@ import :base_error;
 import :color_printing;
 import :render;
 import :terminal;
-import std;
 
 export namespace weqeqq::error {
 

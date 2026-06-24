@@ -2,15 +2,24 @@
 
 module;
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdio>
+#include <exception>
+#include <format>
+#include <source_location>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <utility>
+#include <vector>
 
 export module weqeqq.error:base_error;
 
-import :color_printing;
 import :field;
+import :color_printing;
 import :render;
 import :terminal;
-import std;
 
 export namespace weqeqq::error {
 
@@ -18,7 +27,8 @@ struct ErrorInfo;
 class Error;
 
 [[nodiscard]] inline std::string RenderPlain(const Error& error);
-[[nodiscard]] inline std::string RenderPretty(const Error& error, bool use_color);
+[[nodiscard]] inline std::string RenderPretty(const Error& error,
+                                              bool use_color);
 
 /**
  * @brief Shared error payload used to construct `Error` and `TypedError`.

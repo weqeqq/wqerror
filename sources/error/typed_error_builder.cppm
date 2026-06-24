@@ -1,9 +1,15 @@
+module;
+
+#include <source_location>
+#include <string>
+#include <utility>
+#include <vector>
+
 export module weqeqq.error:typed_error_builder;
 
 import :base_error;
 import :field;
 import :typed_error;
-import std;
 
 export namespace weqeqq::error {
 

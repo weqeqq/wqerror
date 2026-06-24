@@ -1,6 +1,12 @@
-export module weqeqq.error:field;
+module;
 
-import std;
+#include <concepts>
+#include <format>
+#include <string>
+#include <type_traits>
+#include <utility>
+
+export module weqeqq.error:field;
 
 export namespace weqeqq::error {
 
