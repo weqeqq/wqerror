@@ -1,9 +1,10 @@
 export module weqeqq.error;
 
 export import :field;
-export import :color_printing;
-export import :base_error;
-export import :error_builder;
-export import :typed_error;
-export import :typed_error_builder;
+export import :trace;
+export import :error;
+export import :builder;
+export import :typed;
 export import :print;
+
+import :internal.plain;

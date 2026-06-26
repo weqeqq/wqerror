@@ -14,46 +14,6 @@ namespace weqeqq::error {
 
 inline constexpr std::size_t kWrapWidth = 88;
 
-struct Theme {
-  bool color = false;
-
-  [[nodiscard]] std::string_view Border() const noexcept {
-    return color ? "\033[2;37m" : "";
-  }
-
-  [[nodiscard]] std::string_view Badge() const noexcept {
-    return color ? "\033[1;97;41m" : "";
-  }
-
-  [[nodiscard]] std::string_view Title() const noexcept {
-    return color ? "\033[1m" : "";
-  }
-
-  [[nodiscard]] std::string_view Meta() const noexcept {
-    return color ? "\033[2;37m" : "";
-  }
-
-  [[nodiscard]] std::string_view Section() const noexcept {
-    return color ? "\033[2;37m" : "";
-  }
-
-  [[nodiscard]] std::string_view Code() const noexcept {
-    return color ? "\033[33m" : "";
-  }
-
-  [[nodiscard]] std::string_view FieldName() const noexcept {
-    return color ? "\033[1;36m" : "";
-  }
-
-  [[nodiscard]] std::string_view Separator() const noexcept {
-    return color ? "\033[2;37m" : "";
-  }
-
-  [[nodiscard]] std::string_view Reset() const noexcept {
-    return color ? "\033[0m" : "";
-  }
-};
-
 [[nodiscard]] inline std::string_view Basename(std::string_view path) noexcept {
   const std::size_t pos = path.find_last_of("/\\");
   if (pos == std::string_view::npos) {
@@ -152,64 +112,4 @@ inline void AppendLine(std::string& out, std::string_view line) {
   out.push_back('\n');
 }
 
-[[nodiscard]] inline std::string Styled(const Theme& theme,
-                                        std::string_view style,
-                                        std::string_view text) {
-  if (!theme.color || text.empty()) {
-    return std::string(text);
-  }
-  std::string out;
-  out.reserve(style.size() + text.size() + theme.Reset().size());
-  out.append(style);
-  out.append(text);
-  out.append(theme.Reset());
-  return out;
 }
-
-inline void AppendPrettyMeta(std::string& out, const Theme& theme,
-                             std::string_view label, std::string_view value) {
-  const std::string prefix = std::format(
-      "{}│{}  {}{}{} {}{}", theme.Border(), theme.Reset(), theme.Meta(), label,
-      theme.Reset(), theme.Meta(), theme.Reset());
-  const std::string continuation =
-      std::format("{}│{}     ", theme.Border(), theme.Reset());
-  const auto lines = WrapText(value, kWrapWidth - (4 + label.size() + 1));
-  if (lines.empty()) {
-    AppendLine(out, prefix);
-    return;
-  }
-
-  AppendLine(out, std::format("{}{}{}{}", prefix, theme.Meta(), lines.front(),
-                              theme.Reset()));
-  for (std::size_t i = 1; i < lines.size(); ++i) {
-    AppendLine(out, std::format("{}{}{}{}", continuation, theme.Meta(),
-                                lines[i], theme.Reset()));
-  }
-}
-
-inline void AppendPrettyBlank(std::string& out, const Theme& theme) {
-  AppendLine(out, std::format("{}│{}", theme.Border(), theme.Reset()));
-}
-
-inline void AppendPrettySectionHeader(std::string& out, const Theme& theme,
-                                      std::string_view title) {
-  AppendLine(out, std::format("{}├─{} {}{}{}", theme.Border(), theme.Reset(),
-                              theme.Section(), title, theme.Reset()));
-}
-
-inline void AppendPrettyBody(std::string& out, const Theme& theme,
-                             std::string_view text,
-                             std::string_view style = "") {
-  const std::string prefix =
-      std::format("{}│{}  ", theme.Border(), theme.Reset());
-  const auto lines = WrapText(text, kWrapWidth - 4);
-  for (const auto& line : lines) {
-    if (theme.color && !style.empty()) {
-      AppendLine(out,
-                 std::format("{}{}{}{}", prefix, style, line, theme.Reset()));
-    } else {
-      AppendLine(out, std::format("{}{}", prefix, line));
-    }
-  }
-}
-}  // namespace weqeqq::error

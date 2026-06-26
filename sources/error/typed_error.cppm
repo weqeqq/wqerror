@@ -1,22 +1,20 @@
 module;
 
 #include <concepts>
+#include <format>
+#include <string>
 #include <system_error>
 #include <type_traits>
 #include <utility>
 
-export module weqeqq.error:typed_error;
+export module weqeqq.error:typed;
 
-import :base_error;
+import :error;
+import :field;
+import :builder;
 
 export namespace weqeqq::error {
 
-/**
- * @brief Constraint for enums that can be used with `TypedError`.
- *
- * Valid enums must be recognized as `std::error_code` enums and provide a
- * `make_error_code(Enum)` overload.
- */
 template <typename Enum>
 concept ErrorCodeEnum =
     std::is_enum_v<Enum> && std::is_error_code_enum_v<Enum> &&
@@ -24,30 +22,53 @@ concept ErrorCodeEnum =
       { make_error_code(value) } -> std::convertible_to<std::error_code>;
     };
 
-/**
- * @brief Structured error that preserves its original enum code.
- * @tparam Enum Error enum type satisfying `ErrorCodeEnum`.
- */
 template <ErrorCodeEnum Enum>
 class TypedError : public Error {
  public:
-  /**
-   * @brief Constructs a typed error from an enum code and shared payload.
-   * @param typed_code Domain-specific enum value.
-   * @param info Structured error payload.
-   */
+
   TypedError(Enum typed_code, ErrorInfo info)
       : Error(std::move(info), make_error_code(typed_code)),
         typed_code_(typed_code) {}
 
-  /**
-   * @brief Returns the original enum value used to construct the error.
-   * @return Typed error code.
-   */
   [[nodiscard]] Enum TypedCode() const noexcept { return typed_code_; }
 
  private:
   Enum typed_code_;
 };
 
-}  // namespace weqeqq::error
+template <ErrorCodeEnum Enum>
+class TypedErrorBuilder : public ErrorBuilderBase<TypedErrorBuilder<Enum>> {
+ public:
+
+  template <typename... Args>
+  explicit TypedErrorBuilder(Enum typed_code, FormatWithLocation<Args...> title,
+                             Args&&... args)
+      : typed_code_(typed_code),
+        title_(std::format(title.fmt, std::forward<Args>(args)...)) {
+    this->location_ = title.location;
+  }
+
+  [[nodiscard]] TypedError<Enum> Build() && {
+    ErrorInfo info;
+    info.title = std::move(title_);
+    this->MoveCommonInto(info);
+    return TypedError<Enum>(typed_code_, std::move(info));
+  }
+
+  [[nodiscard]] TypedError<Enum> Build() const& {
+    ErrorInfo info;
+    info.title = title_;
+    this->CopyCommonInto(info);
+    return TypedError<Enum>(typed_code_, std::move(info));
+  }
+
+ private:
+  Enum typed_code_;
+  std::string title_;
+};
+
+template <typename Enum, typename... Args>
+TypedErrorBuilder(Enum, FormatWithLocation<Args...>, Args&&...)
+    -> TypedErrorBuilder<Enum>;
+
+}

@@ -1,5 +1,5 @@
 {
-  description = "wqerror";
+  description = "";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -24,24 +24,18 @@
           llvm = pkgs.llvmPackages_latest;
         in
         {
-          default = pkgs.mkShell.override { stdenv = llvm.libcxxStdenv; } {
+          default = pkgs.mkShell.override { stdenv = llvm.stdenv; } {
+            hardeningDisable = [ "fortify" ];
+
             packages = [
+              llvm.clang-tools
               pkgs.xmake
               pkgs.ninja
-              llvm.clang-tools
-              llvm.libcxx
-              llvm.libcxx.dev
-              llvm.libcxxClang
             ];
 
             shellHook = ''
               export CC=clang
               export CXX=clang++
-
-              export LLVM_SDK_PATH="${llvm.clang}"
-              export LIBCXX_MODULES_PATH="${llvm.libcxxClang}"
-
-              echo ${llvm.libcxx}
             '';
           };
         }

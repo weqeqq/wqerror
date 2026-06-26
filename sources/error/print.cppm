@@ -3,37 +3,49 @@ module;
 #include <cstdio>
 #include <string>
 
+#if defined(__unix__) || defined(__APPLE__)
+#include <unistd.h>
+#endif
+
 export module weqeqq.error:print;
 
-import :base_error;
-import :color_printing;
-import :render;
-import :terminal;
+import :error;
 
 export namespace weqeqq::error {
 
-/**
- * @brief Writes the pretty-rendered form of an error to a C stream.
- * @param error Error to render.
- * @param mode Color handling policy.
- * @param stream Target stream. `nullptr` falls back to `stderr`.
- *
- * `PrintError()` appends a trailing newline and flushes the target stream.
- * When `mode` is `ColorPrinting::kAuto`, color detection uses the supplied
- * stream after the `nullptr` fallback has been applied.
- */
-inline void PrintError(const Error& error,
-                       ColorPrinting mode = ColorPrinting::kAuto,
-                       std::FILE* stream = stderr) {
+[[nodiscard]] inline bool StreamIsTerminal(std::FILE* stream) noexcept {
+#if defined(__unix__) || defined(__APPLE__)
   if (stream == nullptr) {
-    stream = stderr;
+    return false;
   }
+  const int fd = ::fileno(stream);
+  return fd >= 0 && ::isatty(fd) != 0;
+#else
+  (void)stream;
+  return false;
+#endif
+}
 
-  std::string rendered =
-      RenderPretty(error, ShouldUseColor(mode, stream));
+inline void PrintError(const Error& error, const Console& console,
+                       DiagnosticOptions options = {}) {
+  std::string rendered = error.Format(console, options);
   rendered.push_back('\n');
+  std::FILE* stream = console.file != nullptr ? console.file : stderr;
   std::fwrite(rendered.data(), 1, rendered.size(), stream);
   std::fflush(stream);
 }
 
-}  // namespace weqeqq::error
+inline void PrintError(const Error& error, std::FILE* stream = stderr,
+                       DiagnosticOptions options = {}) {
+  if (stream == nullptr) {
+    stream = stderr;
+  }
+  Console console;
+  console.file = stream;
+  if (!StreamIsTerminal(stream)) {
+    console.no_color = true;
+  }
+  PrintError(error, console, options);
+}
+
+}

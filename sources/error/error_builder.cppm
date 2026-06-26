@@ -1,150 +1,137 @@
 module;
 
+#include <format>
+#include <memory>
 #include <source_location>
 #include <string>
 #include <system_error>
 #include <utility>
 #include <vector>
 
-export module weqeqq.error:error_builder;
+export module weqeqq.error:builder;
 
-import :base_error;
+import :error;
 import :field;
+import :trace;
 
 export namespace weqeqq::error {
 
-/**
- * @brief Fluent builder for constructing `Error` instances.
- *
- * The builder captures `std::source_location` when it is created, not when
- * `Build()` is called.
- */
-class ErrorBuilder {
+template <typename Derived>
+class ErrorBuilderBase {
  public:
-  /**
-   * @brief Starts building an error with the supplied title.
-   * @param title Human-readable error summary.
-   * @param location Source location stored in the final error.
-   */
-  explicit ErrorBuilder(
-      std::string title,
-      std::source_location location = std::source_location::current())
-      : title_(std::move(title)), location_(location) {}
 
-  /**
-   * @brief Sets the associated `std::error_code`.
-   * @param code Error code to store.
-   * @return `*this`.
-   */
+  Derived& Field(weqeqq::error::Field field) {
+    fields_.push_back(std::move(field));
+    return Self();
+  }
+
+  template <typename T>
+  Derived& Field(std::string name, const T& value) {
+    return Field(weqeqq::error::Field(std::move(name), value));
+  }
+
+  Derived& Hint(std::string hint) {
+    hint_ = std::move(hint);
+    return Self();
+  }
+
+  Derived& Details(std::string details) {
+    details_ = std::move(details);
+    return Self();
+  }
+
+  Derived& Cause(Error cause) {
+    cause_ = std::make_shared<const Error>(std::move(cause));
+    return Self();
+  }
+
+  Derived& Trace() {
+    trace_mode_ = TraceMode::kOn;
+    return Self();
+  }
+
+  Derived& NoTrace() {
+    trace_mode_ = TraceMode::kOff;
+    return Self();
+  }
+
+ protected:
+  ErrorBuilderBase() = default;
+
+  void MoveCommonInto(ErrorInfo& info) {
+    info.fields = std::move(fields_);
+    info.details = std::move(details_);
+    info.hint = std::move(hint_);
+    info.cause = std::move(cause_);
+    info.location = location_;
+    info.trace = MakeTrace();
+  }
+  void CopyCommonInto(ErrorInfo& info) const {
+    info.fields = fields_;
+    info.details = details_;
+    info.hint = hint_;
+    info.cause = cause_;
+    info.location = location_;
+    info.trace = MakeTrace();
+  }
+
+  std::source_location location_{};
+
+ private:
+  enum class TraceMode { kDefault, kOn, kOff };
+
+  [[nodiscard]] weqeqq::error::Trace MakeTrace() const {
+    const bool capture =
+        trace_mode_ == TraceMode::kOn ||
+        (trace_mode_ == TraceMode::kDefault && CaptureTraceByDefault());
+    return capture ? weqeqq::error::Trace::Capture()
+                   : weqeqq::error::Trace{};
+  }
+
+  [[nodiscard]] Derived& Self() noexcept {
+    return static_cast<Derived&>(*this);
+  }
+
+  std::vector<weqeqq::error::Field> fields_;
+  std::string details_;
+  std::string hint_;
+  std::shared_ptr<const Error> cause_;
+  TraceMode trace_mode_ = TraceMode::kDefault;
+};
+
+class ErrorBuilder : public ErrorBuilderBase<ErrorBuilder> {
+ public:
+
+  template <typename... Args>
+  explicit ErrorBuilder(FormatWithLocation<Args...> title, Args&&... args)
+      : title_(std::format(title.fmt, std::forward<Args>(args)...)) {
+    location_ = title.location;
+  }
+
   ErrorBuilder& Code(std::error_code code) noexcept {
     code_ = code;
     has_code_ = true;
     return *this;
   }
 
-  /**
-   * @brief Appends a preconstructed field.
-   * @param field Context field to append.
-   * @return `*this`.
-   */
-  ErrorBuilder& Field(weqeqq::error::Field field) {
-    fields_.push_back(std::move(field));
-    return *this;
-  }
-
-  /**
-   * @brief Formats and appends a named field.
-   * @tparam T Field value type.
-   * @param name Field label.
-   * @param value Field value.
-   * @return `*this`.
-   */
-  template <typename T>
-  ErrorBuilder& Field(std::string name, const T& value) {
-    return Field(weqeqq::error::Field(std::move(name), value));
-  }
-
-  /**
-   * @brief Replaces the details text.
-   * @param details Details section text.
-   * @return `*this`.
-   */
-  ErrorBuilder& Details(std::string details) {
-    details_ = std::move(details);
-    return *this;
-  }
-
-  /**
-   * @brief Replaces the hint text.
-   * @param hint Hint section text.
-   * @return `*this`.
-   */
-  ErrorBuilder& Hint(std::string hint) {
-    hint_ = std::move(hint);
-    return *this;
-  }
-
-  /**
-   * @brief Builds an `Error` by moving builder state.
-   * @return Final structured error.
-   */
   [[nodiscard]] Error Build() && {
-    if (has_code_) {
-      return Error(MakeInfo(), code_);
-    }
-    return Error(MakeInfo());
+    ErrorInfo info;
+    info.title = std::move(title_);
+    MoveCommonInto(info);
+    return has_code_ ? Error(std::move(info), code_) : Error(std::move(info));
   }
 
-  /**
-   * @brief Builds an `Error` by copying builder state.
-   * @return Final structured error.
-   *
-   * @note This overload leaves the builder reusable.
-   */
-  [[nodiscard]] Error Build() const & {
-    if (has_code_) {
-      return Error(MakeInfo(), code_);
-    }
-    return Error(MakeInfo());
-  }
-
- protected:
-  /**
-   * @brief Copies builder state into an `ErrorInfo`.
-   * @return Copied payload for the final error.
-   */
-  [[nodiscard]] ErrorInfo MakeInfo() const {
-    return ErrorInfo{
-        .title = title_,
-        .fields = fields_,
-        .details = details_,
-        .hint = hint_,
-        .location = location_,
-    };
-  }
-
-  /**
-   * @brief Moves builder state into an `ErrorInfo`.
-   * @return Moved payload for the final error.
-   */
-  [[nodiscard]] ErrorInfo MakeInfo() {
-    return ErrorInfo{
-        .title = std::move(title_),
-        .fields = std::move(fields_),
-        .details = std::move(details_),
-        .hint = std::move(hint_),
-        .location = location_,
-    };
+  [[nodiscard]] Error Build() const& {
+    ErrorInfo info;
+    info.title = title_;
+    CopyCommonInto(info);
+    return has_code_ ? Error(std::move(info), code_) : Error(std::move(info));
   }
 
  private:
   std::string title_;
-  std::vector<weqeqq::error::Field> fields_;
-  std::string details_;
-  std::string hint_;
-  std::source_location location_;
   std::error_code code_;
   bool has_code_ = false;
 };
 
-}  // namespace weqeqq::error
+}
